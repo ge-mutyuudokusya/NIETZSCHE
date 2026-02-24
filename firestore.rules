@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /characters/{charId} {
+      // 誰でも読み取り可能（未ログインも閲覧OK）
+      allow read: if true;
+      // ログイン済みユーザーのみ作成可能
+      allow create: if request.auth != null;
+      // 更新・削除は自分のキャラのみ
+      allow update, delete: if request.auth != null
+                           && request.auth.uid == resource.data.uid;
+    }
+  }
+}

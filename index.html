@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ニーチェの超人 | キャラクターシート製作</title>
+    <meta name="description" content="TRPG「ニーチェの超人」キャラクターシート製作サイト。キャラクター作成、ステータス管理、技能計算、シナリオ通過履歴を一元管理。">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+</head>
+
+<body>
+
+    <!-- ── Navigation ── -->
+    <nav class="nav" id="main-nav">
+        <a class="nav-brand" id="nav-home">
+            <div class="nav-brand-icon">N</div>
+            <span class="nav-brand-text">NIETZSCHE</span>
+        </a>
+        <ul class="nav-links">
+            <li><button class="nav-link active" data-nav="home">ホーム</button></li>
+            <li><button class="nav-link" data-nav="public-list">公開一覧</button></li>
+            <!-- ログイン時のみ表示 -->
+            <li class="auth-only hidden"><button class="nav-link" data-nav="my-list">マイキャラ</button></li>
+            <li class="auth-only hidden"><button class="nav-link" data-nav="create">新規作成</button></li>
+            <li class="auth-only hidden"><span class="nav-user-email" id="nav-user-email"></span></li>
+            <li class="auth-only hidden"><button class="nav-link" id="nav-logout-btn">ログアウト</button></li>
+            <!-- 未ログイン時のみ表示 -->
+            <li class="guest-only"><button class="btn btn-primary btn-sm" id="nav-login-btn">ログイン</button></li>
+        </ul>
+    </nav>
+
+    <!-- ── Auth Modal ── -->
+    <div class="auth-modal-overlay hidden" id="auth-modal">
+        <div class="auth-modal-card">
+            <button class="auth-close" id="auth-close-btn">✕</button>
+            <div class="auth-modal-title">⚡ ニーチェの超人</div>
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="tab-login">ログイン</button>
+                <button class="auth-tab" id="tab-register">新規登録</button>
+            </div>
+
+            <!-- ログインフォーム -->
+            <div id="form-login">
+                <div class="form-group">
+                    <label class="form-label">メールアドレス</label>
+                    <input type="email" class="form-input" id="login-email" placeholder="example@email.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">パスワード</label>
+                    <input type="password" class="form-input" id="login-password" placeholder="6文字以上"
+                        onkeydown="if(event.key==='Enter') window.handleLogin()">
+                </div>
+                <div id="login-error" class="auth-error hidden"></div>
+                <button class="btn btn-primary" style="width:100%; margin-bottom:8px;" id="btn-login">ログイン</button>
+                <button class="btn btn-secondary btn-sm" style="width:100%;" id="btn-reset">パスワードを忘れた方はこちら</button>
+            </div>
+
+            <!-- 新規登録フォーム -->
+            <div id="form-register" class="hidden">
+                <div class="form-group">
+                    <label class="form-label">メールアドレス</label>
+                    <input type="email" class="form-input" id="register-email" placeholder="example@email.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">パスワード（6文字以上）</label>
+                    <input type="password" class="form-input" id="register-password" placeholder="6文字以上"
+                        onkeydown="if(event.key==='Enter') window.handleRegister()">
+                </div>
+                <div id="register-error" class="auth-error hidden"></div>
+                <button class="btn btn-primary" style="width:100%;" id="btn-register">アカウントを作成</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Home Page ── -->
+    <section class="page active" id="page-home">
+        <div class="hero">
+            <div class="hero-bg"></div>
+            <div class="hero-content">
+                <div class="hero-subtitle">TRPG Character Sheet Creator</div>
+                <h1 class="hero-title">ニーチェの超人</h1>
+                <p class="hero-quote">
+                    「人間は、動物と超人との間に張り渡された一本の綱である——<br>
+                    深淵の上に張り渡された綱である。」
+                </p>
+                <p class="hero-quote-author">— フリードリヒ・ニーチェ『ツァラトゥストラはかく語りき』</p>
+                <div class="hero-actions">
+                    <button class="btn btn-primary btn-lg" data-nav="public-list">📜 キャラクター一覧</button>
+                    <button class="btn btn-secondary btn-lg" id="hero-create-btn">✦ キャラクターを作成</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── Public List Page（全キャラ・閲覧のみ） ── -->
+    <section class="page" id="page-public-list">
+        <div class="list-page" id="public-list-content">
+            <div class="loading-container">
+                <div class="loading-spinner"></div>
+                <div class="loading-text">読み込み中...</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── My Characters Page（ログイン必須・CRUD） ── -->
+    <section class="page" id="page-my-list">
+        <div class="list-page" id="my-list-content">
+            <div class="loading-container">
+                <div class="loading-spinner"></div>
+                <div class="loading-text">読み込み中...</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── Character Create/Edit Page ── -->
+    <section class="page" id="page-create">
+        <div class="create-page" id="create-content">
+            <div class="loading-container">
+                <div class="loading-spinner"></div>
+                <div class="loading-text">読み込み中...</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── Character Detail Page ── -->
+    <section class="page" id="page-detail">
+        <div class="detail-page" id="detail-content">
+            <div class="loading-container">
+                <div class="loading-spinner"></div>
+                <div class="loading-text">読み込み中...</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── App Script (ES Module) ── -->
+    <script type="module" src="app.js"></script>
+
+</body>
+
+</html>
